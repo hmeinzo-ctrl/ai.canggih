@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta name="google-site-verification" content="D94slBix5ACa8GgcFcNU5W-FMZFApLoGeUMFNKfjYiw" />
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ChatGPT - AI Modernize </title>
+
+<style>
+body {
+  margin: 0;
+  font-family: 'Segoe UI', sans-serif;
+  background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+}
+
+/* CONTAINER */
+.chat-container {
+  width: 360px;
+  height: 600px;
+  display: flex;
+  flex-direction: column;
+  background: rgba(255,255,255,0.05);
+  backdrop-filter: blur(20px);
+  border-radius: 20px;
+  box-shadow: 0 0 40px rgba(0,255,255,0.15);
+  overflow: hidden;
+}
+
+/* HEADER */
+.header {
+  padding: 15px;
+  text-align: center;
+  color: white;
+  font-weight: bold;
+  background: rgba(0,0,0,0.3);
+}
+
+/* CHAT */
+.chat-area {
+  flex: 1;
+  padding: 10px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.bubble {
+  max-width: 75%;
+  padding: 10px;
+  margin: 6px;
+  border-radius: 12px;
+  color: white;
+  animation: fadeIn 0.3s ease;
+}
+
+.user {
+  align-self: flex-end;
+  background: linear-gradient(135deg, #00c6ff, #0072ff);
+}
+
+.ai {
+  align-self: flex-start;
+  background: rgba(255,255,255,0.1);
+}
+
+/* TYPING */
+.typing {
+  font-style: italic;
+  opacity: 0.7;
+}
+
+/* INPUT */
+.input-area {
+  display: flex;
+  border-top: 1px solid rgba(255,255,255,0.1);
+}
+
+input {
+  flex: 1;
+  padding: 12px;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: white;
+}
+
+button {
+  padding: 12px;
+  border: none;
+  background: cyan;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #00aaff;
+}
+
+@keyframes fadeIn {
+  from {opacity: 0; transform: translateY(10px);}
+  to {opacity: 1;}
+}
+</style>
+</head>
+
+<body>
+
+<div class="chat-container">
+  <div class="header">AI PRO 🤖</div>
+
+  <div class="chat-area" id="chat"></div>
+
+  <div class="input-area">
+    <input id="input" placeholder="Tanya apa aja..."
+    onkeypress="if(event.key==='Enter') kirim()">
+    <button onclick="kirim()">➤</button>
+  </div>
+</div>
+
+<script>
+let memory = JSON.parse(localStorage.getItem("chatMemory")) || [];
+
+/* LOAD MEMORY */
+window.onload = function() {
+  memory.forEach(msg => tambahBubble(msg.text, msg.type, false));
+}
+
+/* TAMBAH CHAT */
+function tambahBubble(text, tipe, save=true) {
+  let chat = document.getElementById("chat");
+  let div = document.createElement("div");
+  div.className = "bubble " + tipe;
+  div.innerText = text;
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
+
+  if (save) {
+    memory.push({text, type: tipe});
+    localStorage.setItem("chatMemory", JSON.stringify(memory));
+  }
+}
+
+/* TYPING EFFECT */
+function typingEffect(callback) {
+  let chat = document.getElementById("chat");
+  let div = document.createElement("div");
+  div.className = "bubble ai typing";
+  div.innerText = "AI sedang mengetik...";
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
+
+  setTimeout(() => {
+    div.remove();
+    callback();
+  }, 1000);
+}
+
+/* KIRIM */
+function kirim() {
+  let inputEl = document.getElementById("input");
+  let text = inputEl.value.trim();
+  if (!text) return;
+
+  tambahBubble(text, "user");
+
+  typingEffect(() => {
+    let jawaban = otak(text.toLowerCase());
+    tambahBubble(jawaban, "ai");
+  });
+
+  inputEl.value = "";
+}
+
+/* OTAK LEBIH HIDUP */
+function random(arr) {
+  return arr[Math.floor(Math.random() * arr.length)];
+}
+
+function otak(text) {
+
+  if (text.includes("halo") || text.includes("hai"))
+    return random(["Halo 😄","Hai juga!","Halo bro 👋"]);
+
+  if (text.includes("siapa") && text.includes("kamu"))
+    return "Aku AI Pro buatan kamu 😎";
+
+  if (text.includes("nama"))
+    return random(["Namaku AI Pro","Panggil aja AI 🤖"]);
+
+  if (text.includes("apa kabar"))
+    return random(["Aku baik!","Lagi bagus 😎","Siap bantu kamu!"]);
+
+  if (text.includes("makasih") || text.includes("terima kasih"))
+    return "Sama-sama 🙌";
+
+  if (text.includes("2+2"))
+    return "4 dong 😏";
+
+  return random([
+    "Menarik juga 🤔",
+    "Coba jelasin lagi?",
+    "Aku masih belajar 😅",
+    "Hmm... bisa jadi 🤖"
+  ]);
+}
+</script>
+
+</body>
+</html>

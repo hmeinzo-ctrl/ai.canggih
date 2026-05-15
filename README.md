@@ -1,0 +1,2 @@
+# ai.canggih
+Simple AI
